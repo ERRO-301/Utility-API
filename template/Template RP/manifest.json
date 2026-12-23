@@ -1,0 +1,29 @@
+{
+    "format_version": 2,
+    "header": {
+        "name": "Utility Add-on Template RP",
+        "description": "Base Resource Pack for a Utility API add-on",
+        "uuid": "b1905710-6f74-4d31-822b-b5d197efef8a",
+        "version": [
+            1,
+            0,
+            0
+        ],
+        "min_engine_version": [
+            1,
+            26,
+            60
+        ]
+    },
+    "modules": [
+        {
+            "type": "resources",
+            "uuid": "4b49c1a9-f219-453b-8c55-f8b351f335ba",
+            "version": [
+                1,
+                0,
+                0
+            ]
+        }
+    ]
+}

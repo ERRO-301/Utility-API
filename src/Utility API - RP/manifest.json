@@ -1,0 +1,23 @@
+{
+    "format_version": 2,
+    "header": {
+        "name": "Utility API - RP",
+        "description": "Adds new slots to the inventory",
+        "min_engine_version": [1, 26, 60],
+        "uuid": "bb136c3e-3fe0-44b7-8592-68dfb7f5ba9d",
+        "version": [1, 0, 0]
+    },
+    "modules": [
+        {
+            "type": "resources",
+            "uuid": "3d512eec-2769-456a-80de-39f1cdedcd5d",
+            "version": [1, 0, 0]
+        }
+    ],
+    "dependencies": [
+        {
+            "uuid": "fa1576b6-c04c-451e-bbd7-b72664b459ca",
+            "version": [1, 0, 0]
+        }
+    ]
+}

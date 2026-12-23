@@ -1,0 +1,62 @@
+{
+    "format_version": 2,
+    "header": {
+        "name": "Utility Add-on Template BP",
+        "description": "Base Behavior Pack for a Utility API add-on",
+        "uuid": "4bf8a84a-9d56-480f-9504-08774e34f768",
+        "version": [
+            1,
+            0,
+            0
+        ],
+        "min_engine_version": [
+            1,
+            26,
+            60
+        ]
+    },
+    "modules": [
+        {
+            "type": "data",
+            "uuid": "22110a43-07bf-43d2-b8d8-4acd156a5189",
+            "version": [
+                1,
+                0,
+                0
+            ]
+        },
+        {
+            "type": "script",
+            "language": "javascript",
+            "uuid": "5876d3c8-94cc-4d90-bade-287d66a69a8c",
+            "entry": "scripts/main.js",
+            "version": [
+                1,
+                0,
+                0
+            ]
+        }
+    ],
+    "dependencies": [
+        {
+            "uuid": "b1905710-6f74-4d31-822b-b5d197efef8a",
+            "version": [
+                1,
+                0,
+                0
+            ]
+        },
+        {
+            "uuid": "fa1576b6-c04c-451e-bbd7-b72664b459ca",
+            "version": [
+                1,
+                0,
+                0
+            ]
+        },
+        {
+            "module_name": "@minecraft/server",
+            "version": "2.8.0"
+        }
+    ]
+}

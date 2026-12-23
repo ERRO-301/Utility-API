@@ -1,0 +1,175 @@
+{
+    "namespace": "crafting",
+    "player_armor_panel": {
+        "modifications": [
+            {
+                "array_name": "controls",
+                "operation": "insert_back",
+                "value": [
+                    {
+                        "backpack@common_buttons.light_content_button": {
+                            "layer": 20,
+                            "size": [
+                                18,
+                                18
+                            ],
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [
+                                151,
+                                61
+                            ],
+                            "focus_magnet_enabled": true,
+                            "$button_content": "crafting.utility_slots_button_content",
+                            "$button_content_size": [
+                                16,
+                                16
+                            ],
+                            "$pressed_button_name": "button.backpack_open",
+                            "button_mappings": [
+                                {
+                                    "from_button_id": "button.menu_select",
+                                    "to_button_id": "button.backpack_open",
+                                    "mapping_type": "pressed",
+                                    "scope": "global"
+                                },
+                                {
+                                    "from_button_id": "button.menu_ok",
+                                    "to_button_id": "button.backpack_open",
+                                    "mapping_type": "pressed",
+                                    "scope": "global"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "backpack_system@crafting.backpack_system": {}
+                    }
+                ]
+            }
+        ]
+    },
+    "backpack_system": {
+        "type": "grid",
+        "layer": 1,
+        "size": [
+            0,
+            0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+            7,
+            7
+        ],
+        "grid_dimensions": [
+            1,
+            4
+        ],
+        "$item_collection_name": "armor_items",
+        "collection_name": "$item_collection_name",
+        "controls": [
+            {
+                "head_grid_item": {
+                    "type": "button",
+                    "grid_position": [
+                        0,
+                        0
+                    ],
+                    "bindings": [
+                        {
+                            "binding_type": "collection_details",
+                            "binding_collection_name": "$item_collection_name",
+                            "binding_condition": "once"
+                        }
+                    ],
+                    "button_mappings": [
+                        {
+                            "from_button_id": "button.backpack_open",
+                            "to_button_id": "button.drop_all",
+                            "consume_event": false,
+                            "mapping_type": "global",
+                            "scope": "global"
+                        }
+                    ]
+                }
+            },
+            {
+                "chest_grid_item": {
+                    "type": "button",
+                    "grid_position": [
+                        0,
+                        1
+                    ],
+                    "bindings": [
+                        {
+                            "binding_type": "collection_details",
+                            "binding_collection_name": "$item_collection_name",
+                            "binding_condition": "once"
+                        }
+                    ],
+                    "button_mappings": [
+                        {
+                            "from_button_id": "button.backpack_open",
+                            "to_button_id": "button.drop_all",
+                            "consume_event": false,
+                            "mapping_type": "global",
+                            "scope": "global"
+                        }
+                    ]
+                }
+            }
+        ]
+    },
+    "utility_slots_button_content": {
+        "type": "panel",
+        "size": [
+            16,
+            16
+        ],
+        "controls": [
+            {
+                "backpack_closed_icon": {
+                    "type": "image",
+                    "size": [
+                        16,
+                        16
+                    ],
+                    "anchor_from": "center",
+                    "anchor_to": "center",
+                    "texture": "textures/accessories/button",
+                    "visible": true,
+                    "bindings": [
+                        {
+                            "binding_type": "view",
+                            "source_control_name": "backpack_data_item",
+                            "source_property_name": "(not #backpack_opened)",
+                            "target_property_name": "#visible"
+                        }
+                    ]
+                }
+            },
+            {
+                "backpack_open_icon": {
+                    "type": "image",
+                    "size": [
+                        16,
+                        16
+                    ],
+                    "anchor_from": "center",
+                    "anchor_to": "center",
+                    "texture": "textures/accessories/button_highlighted",
+                    "visible": false,
+                    "bindings": [
+                        {
+                            "binding_type": "view",
+                            "source_control_name": "backpack_data_item",
+                            "source_property_name": "(#backpack_opened)",
+                            "target_property_name": "#visible"
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}
