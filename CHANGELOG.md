@@ -2,6 +2,24 @@
 
 All notable changes to Utility API will be documented in this file.
 
+## [1.0.1]
+
+### Changed
+- Replaced serialized inventory storage with native ItemStack storage.
+- Added persistent, individual item storage for each player.
+
+### Fixed
+- Fixed item metadata loss when switching inventory views.
+- Fixed loss of items stored inside Shulker Boxes.
+- Fixed loss of book contents, item colors, potion effects, map data,
+  armor trims and other item-specific properties.
+
+### Compatibility
+- Minecraft Bedrock 26.60–26.70.
+- Public API protocol remains unchanged.
+- Multiplayer functionality tested successfully.
+
+
 ## [1.0.0] — Initial release
 
 ### Added
