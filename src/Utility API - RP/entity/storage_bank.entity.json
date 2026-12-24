@@ -1,0 +1,20 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "utility_slots:storage_bank",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "textures": {
+                "default": "textures/entity/utility_slots_storage"
+            },
+            "geometry": {
+                "default": "geometry.utility_slots_storage"
+            },
+            "render_controllers": [
+                "controller.render.utility_slots_storage"
+            ]
+        }
+    }
+}
