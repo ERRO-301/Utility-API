@@ -13,6 +13,7 @@ Inspired by the Curios concept, Utility API allows developers to create their ow
 - Support for multiple compatible add-ons in the same world.
 - A minimal developer template with `utility-client.js`.
 - English and Brazilian Portuguese localization for slot compatibility messages.
+- Multiplayer support tested with independent accessory add-ons.
 
 > Utility API is a framework. It does not provide playable accessories or their effects by itself.
 
