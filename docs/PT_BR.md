@@ -4,8 +4,8 @@
 
 | Requisito | Versão |
 | --- | --- |
-| Utility API | 1.0.0 |
-| Minecraft Bedrock | 26.60 |
+| Utility API | 1.0.1 |
+| Minecraft Bedrock | 26.60–26.70 |
 | Versão mínima do jogo no manifesto | `[1, 26, 60]` |
 | Script API | `@minecraft/server` 2.8.0 |
 | Protocolo público | v1 |
@@ -16,19 +16,33 @@ A Utility API é um sistema de inventário de acessórios para Minecraft Bedrock
 
 Seu add-on fornece seus próprios itens, texturas, receitas, efeitos, habilidades e balanceamento. A Utility API não concede efeitos automaticamente e não é necessário editar seu código-fonte para criar acessórios compatíveis.
 
+### O que mudou na v1.0.1?
+
+O sistema de alternância de inventários agora transfere objetos `ItemStack` nativos entre o inventário do jogador e um contêiner de armazenamento privado, persistente e associado ao jogador. Nas alternâncias normais, os itens não são mais reconstruídos a partir de identificadores serializados. Isso preserva dados específicos dos itens, como encantamentos, nomes personalizados, durabilidade, textos de livros, cores de itens tingidos, enfeites de armaduras, efeitos de poções e flechas, dados de mapas e o conteúdo de caixas de Shulker.
+
+A versão foi testada em singleplayer e multiplayer, incluindo troca de dimensões, reconexão e morte com `keepInventory` ligado e desligado. Os 14 slots, as tags públicas dos itens, o protocolo de Script Events v1 e as funções do cliente permanecem os mesmos. Esta versão não exige APIs Beta.
+
+### Atualização da v1.0.0
+
+- Faça um backup do mundo antes da atualização, de preferência com o inventário normal aberto.
+- Atualize os dois packs da Utility API para a v1.0.1, mantendo seus UUIDs originais.
+- A API migra o antigo inventário oculto para o armazenamento nativo na primeira inicialização do banco do jogador. Dados já perdidos em uma versão anterior não podem ser recuperados a partir dos dados serializados restantes.
+- Add-ons compatíveis não precisam alterar o `utility-client.js` nem as tags dos itens. Confira se a dependência do BP da Utility API no manifesto corresponde à versão instalada; os exemplos abaixo usam a v1.0.1.
+- O armazenamento nativo é uma implementação interna, não parte da API pública. Não acesse nem modifique diretamente suas entidades contêineres.
+
 ## 2. Primeiros passos
 
-1. Instale o Behavior Pack (BP) e o Resource Pack (RP) da Utility API, usando a release que inclui o protocolo público v1.
+1. Instale o Behavior Pack (BP) e o Resource Pack (RP) da Utility API, versão 1.0.1 (protocolo público v1).
 2. Copie o [template de add-on](../template/) para seu próprio projeto.
 3. Renomeie seus packs e escolha um namespace exclusivo (os exemplos usam `example_artifacts`).
 4. Gere cinco UUIDs para os headers e módulos dos seus próprios packs. Atualize a dependência do seu RP no BP para corresponder ao novo UUID do header.
-5. Preserve a dependência da Utility API e a versão da Script API no manifesto do seu BP.
+5. Preserve o UUID oficial do BP da Utility API e ajuste a versão da dependência para corresponder à versão instalada. Use a Script API `2.8.0` neste exemplo.
 6. Altere `CLIENT_NAME` em `scripts/utility-client.js` para seu namespace exclusivo. Mantenha o entry do script em `scripts/main.js`.
 7. Ative os dois packs da Utility API e os dois packs do seu add-on em um mundo de testes.
 
 ### Dependências necessárias
 
-Seu BP precisa referenciar o UUID oficial do header do BP da Utility API e declarar o módulo da Script API quando usar o cliente. O template já possui essas entradas; mantenha também a dependência do seu próprio RP.
+Seu BP precisa referenciar o UUID oficial do header do BP da Utility API e declarar o módulo da Script API quando usar o cliente. O template inclui essas entradas; se a dependência da Utility API ainda indicar 1.0.0, atualize-a para 1.0.1 ao utilizar a nova versão. Mantenha também a dependência do seu próprio RP. A versão do seu add-on não precisa ser igual à da Utility API.
 
 ```json
 [
@@ -37,7 +51,7 @@ Seu BP precisa referenciar o UUID oficial do header do BP da Utility API e decla
         "version": [
             1,
             0,
-            0
+            1
         ]
     },
     {
@@ -91,7 +105,7 @@ Um colar pode também ser colocado em um slot Curio se possuir as duas tags:
 }
 ```
 
-Curio é uma categoria que exige sua tag na versão 1.0.0, não um coringa automático. Cada pilha ocupa um slot. Adicionar tags não cria slots nem equipa cópias do item.
+Curio é uma categoria que exige sua tag na v1.0.1, não um coringa automático. Cada pilha ocupa um slot. Adicionar tags não cria slots nem equipa cópias do item.
 
 O identificador do item utiliza o namespace do seu add-on; as tags de compatibilidade devem sempre utilizar `utility_slots`. A Utility API verifica as tags, não o nome, lore ou ícone do item. Recomenda-se limitar a pilha a 1. Não é necessário usar `minecraft:wearable` apenas para registrar um acessório.
 
@@ -159,7 +173,7 @@ Utilize os arquivos abaixo junto ao template. Gere novos UUIDs para todos os cin
             "version": [
                 1,
                 0,
-                0
+                1
             ]
         },
         {
@@ -463,7 +477,7 @@ JSON da resposta:
 }
 ```
 
-Uma resposta com `status: "ok"` e uma lista vazia confirma um inventário vazio. `status: "unavailable"` significa que a API não consegue confirmar o inventário (por exemplo, durante a recuperação da morte ou após a saída do jogador). Não trate indisponível como vazio.
+Uma resposta com `status: "ok"` e uma lista vazia confirma um inventário vazio. `status: "unavailable"` significa que a API não consegue confirmar o inventário (por exemplo, durante a recuperação da morte, a inicialização do armazenamento nativo ou após a saída do jogador). Não trate indisponível como vazio.
 
 Respostas longas podem ser divididas em partes. `part` começa em zero e `total` representa o número de partes. Correlacione `requestId` e `playerId`, reúna todas as partes de uma mesma consulta antes de aceitá-la e descarte respostas expiradas, de outras consultas ou malformadas. A API agrupa consultas e não envia atualizações espontâneas sem uma solicitação.
 
@@ -478,16 +492,18 @@ Mensagens são públicas aos scripts instalados. O protocolo é um contrato de i
 - [ ] O item é aceito no slot desejado e rejeitado nos incompatíveis.
 - [ ] O efeito fica inativo no inventário normal ou hotbar, ativo ao equipar e continua com a página fechada.
 - [ ] O efeito deixa de ser renovado ao remover o item.
-- [ ] Teste a morte com `keepInventory` ligado e desligado; teste sair e entrar no mundo.
+- [ ] Teste a morte com `keepInventory` ligado e desligado; teste sair e entrar no mundo e trocar de dimensão.
+- [ ] Confira se metadados e conteúdos de itens aninhados permanecem após várias alternâncias de inventário (por exemplo, itens renomeados/encantados, livros escritos e caixas de Shulker preenchidas).
 - [ ] Teste vários add-ons compatíveis e, quando possível, vários jogadores.
 
 | Problema | O que verificar |
 | --- | --- |
 | Item rejeitado | Confira o valor exato de `minecraft:tags` e a categoria suportada. |
 | Textura ausente | Confira a chave do atlas, caminho do PNG e ativação do RP. |
-| Sem efeito | Confira se a Utility API possui protocolo v1, dependência, entry do script, nome exclusivo do cliente, inicialização e ID/categoria corretos. A primeira resposta é assíncrona. |
+| Sem efeito | Confira se a Utility API v1.0.1 utiliza o protocolo v1, se a dependência do BP corresponde à versão instalada e se o entry do script, nome exclusivo do cliente, inicialização e ID/categoria estão corretos. A primeira resposta é assíncrona. |
 | Efeito permanece brevemente | Confira o timeout do snapshot e a duração do efeito. Pare de renová-lo quando não confirmado; não remova efeitos de outras fontes indiscriminadamente. |
 | Conflitos entre add-ons | Confira namespaces, UUIDs, nomes de clientes e sobreposição de arquivos de UI, inventário, jogador ou efeitos. |
+| Armazenamento indisponível | Confirme se os dois packs da Utility API estão ativos. Confira no Content Log os erros de inicialização do armazenamento nativo; se o banco privado estiver temporariamente indisponível, a API impede a alternância de inventários em vez de substituí-lo por um banco vazio. |
 
 Consulte o Content Log do Minecraft para identificar erros de JSON e scripts.
 
@@ -495,8 +511,7 @@ Consulte o Content Log do Minecraft para identificar erros de JSON e scripts.
 
 - O botão do inventário utiliza um mecanismo temporário de detecção por drop de armaduras. Funis e carrinhos com funil podem recolher capacete ou peitoral antes da recuperação pela API. Evite usar o botão próximo a coletores de itens.
 - Add-ons que editam a mesma UI do inventário ou manipulam equipamentos do jogador podem conflitar.
-- Metadados especializados e conteúdos de itens aninhados não têm preservação garantida pela serialização atual.
-- A grade de acessórios é fixa em 14 slots. O registro de categorias personalizadas, desbloqueio de slots extras e rolagem não são suportados na v1.0.0.
+- A grade de acessórios é fixa em 14 slots. O registro de categorias personalizadas, desbloqueio de slots extras e rolagem não são suportados na v1.0.1.
 - O protocolo público não equipa, remove ou altera itens, não expõe metadados arbitrários e não permite acesso direto ao armazenamento privado. Evite depender de chaves privadas, itens gatilho ou controles da UI.
 
 Consulte o [CHANGELOG](../CHANGELOG.md) para o histórico de versões.
