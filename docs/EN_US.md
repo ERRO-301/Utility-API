@@ -4,8 +4,8 @@
 
 | Requirement | Version |
 | --- | --- |
-| Utility API | 1.0.0 |
-| Minecraft Bedrock | 26.60 |
+| Utility API | 1.0.1 |
+| Minecraft Bedrock | 26.60–26.70 |
 | Manifest minimum engine version | `[1, 26, 60]` |
 | Script API | `@minecraft/server` 2.8.0 |
 | Public protocol | v1 |
@@ -16,19 +16,33 @@ Utility API is an accessory inventory framework for Minecraft Bedrock. It manage
 
 Your add-on supplies its own items, textures, recipes, effects, abilities and balancing. Utility API does not grant effects automatically and does not require you to edit its source code to create compatible accessories.
 
+### What changed in v1.0.1?
+
+The inventory-switching system now transfers native `ItemStack` objects between the player's inventory and persistent, private container storage associated with that player. It no longer reconstructs items from serialized type IDs during normal inventory switches. This preserves item-specific data, including enchantments, custom names, durability, book text, dyed colors, armor trims, potion and tipped-arrow effects, map data and the contents of Shulker Boxes.
+
+The release was tested in single-player and multiplayer, including switching dimensions, reconnecting and death with `keepInventory` enabled and disabled. The 14 slots, public item tags, Script Event protocol v1 and client functions are unchanged. No Beta API is required for this release.
+
+### Upgrading from v1.0.0
+
+- Back up your world before upgrading, preferably with the normal inventory view open.
+- Update both Utility API packs to v1.0.1, keeping their original UUIDs.
+- The API migrates the old hidden inventory to native storage when it first initializes the player's bank. Data already lost by an earlier version cannot be recovered from the remaining serialized data.
+- Existing compatible add-ons do not need changes to `utility-client.js` or item tags. Check that the Utility API BP dependency in their manifest matches the installed release; the examples below target v1.0.1.
+- Native storage is an internal implementation detail, not part of the public API. Do not access or modify its container entities directly.
+
 ## 2. Getting started
 
-1. Install the Utility API Behavior Pack (BP) and Resource Pack (RP), using the release that includes public protocol v1.
+1. Install the Utility API Behavior Pack (BP) and Resource Pack (RP), version 1.0.1 (public protocol v1).
 2. Copy the [minimal add-on template](../template/) into your own development project.
 3. Rename your packs and choose an exclusive namespace (the examples below use `example_artifacts`).
 4. Generate five UUIDs for your own pack headers and modules. Update your BP's dependency on your RP to match its new header UUID.
-5. Preserve the Utility API dependency and Script API version in your BP manifest.
+5. Keep the official Utility API BP UUID and set its dependency version to match the installed release. Use Script API `2.8.0` for this example.
 6. Set `CLIENT_NAME` in `scripts/utility-client.js` to your unique namespace. Keep the script entry `scripts/main.js`.
 7. Activate both Utility API packs and both of your packs in a test world.
 
 ### Required dependencies
 
-Your BP must reference the official Utility API BP header UUID and declare the Script API module when using the client. The template already includes these entries; also retain your own RP dependency.
+Your BP must reference the official Utility API BP header UUID and declare the Script API module when using the client. The template includes these entries; if its Utility API dependency still targets 1.0.0, update that dependency to 1.0.1 when using the new release. Also retain your own RP dependency. Your add-on's own version does not need to match Utility API.
 
 ```json
 [
@@ -37,7 +51,7 @@ Your BP must reference the official Utility API BP header UUID and declare the S
         "version": [
             1,
             0,
-            0
+            1
         ]
     },
     {
@@ -91,7 +105,7 @@ A necklace can also be placed in a Curio slot if it has both tags:
 }
 ```
 
-Curio is an opt-in category in version 1.0.0, not an automatic wildcard. Each stack occupies one slot. Adding tags does not create slots or equip copies of the item.
+Curio is an opt-in category in v1.0.1, not an automatic wildcard. Each stack occupies one slot. Adding tags does not create slots or equip copies of the item.
 
 The item's own identifier uses your namespace; the slot tags must always use `utility_slots`. Utility API checks the tags, not the item's display name, lore or icon. A stack size of 1 is recommended. You do not need `minecraft:wearable` just to register an accessory.
 
@@ -159,7 +173,7 @@ Use the example files below with the template. Generate new UUIDs for all five e
             "version": [
                 1,
                 0,
-                0
+                1
             ]
         },
         {
@@ -463,7 +477,7 @@ Response JSON:
 }
 ```
 
-A response with `status: "ok"` and an empty item array confirms an empty inventory. `status: "unavailable"` means the API cannot confirm the inventory (for example, during death recovery or after a player leaves). Do not treat unavailable as empty.
+A response with `status: "ok"` and an empty item array confirms an empty inventory. `status: "unavailable"` means the API cannot confirm the inventory (for example, during death recovery, native storage initialization or after a player leaves). Do not treat unavailable as empty.
 
 Long responses can be chunked. `part` is zero-based and `total` is the number of parts. Correlate both `requestId` and `playerId`, assemble every part of a single request before accepting it, and discard stale, unrelated or malformed replies. The API batches queries; it does not send unsolicited equipment updates.
 
@@ -478,16 +492,18 @@ Messages are public to installed scripts. This protocol is a read-only integrati
 - [ ] Item fits the intended slot and is rejected by incompatible slots.
 - [ ] Effect is inactive in normal inventory or hotbar, active while equipped, and continues with the accessory page closed.
 - [ ] Effect stops renewing after removal.
-- [ ] Test death with `keepInventory` both enabled and disabled; test reconnecting.
+- [ ] Test death with `keepInventory` both enabled and disabled; test reconnecting and switching dimensions.
+- [ ] Check that metadata and nested item contents survive repeated inventory switches (for example, renamed/enchanted items, written books and filled Shulker Boxes).
 - [ ] Test multiple compatible add-ons and, when possible, multiple players.
 
 | Problem | What to check |
 | --- | --- |
 | Item rejected | Verify the exact `minecraft:tags` value and supported category. |
 | Missing texture | Verify the atlas key, PNG path and RP activation. |
-| No effect | Confirm the Utility API build has protocol v1, the dependency, script entry, unique client name, initialization and correct item ID/category. The first response is asynchronous. |
+| No effect | Confirm that Utility API v1.0.1 uses protocol v1, the BP dependency matches the installed version, and the script entry, unique client name, initialization and item ID/category are correct. The first response is asynchronous. |
 | Effect stays briefly | Check the snapshot timeout and effect duration. Stop refreshing when not confirmed; do not indiscriminately remove unrelated effects. |
 | Conflicts between add-ons | Check namespaces, UUIDs, client names and overlapping inventory/player UI files or effects. |
+| Storage unavailable | Make sure both Utility API packs are enabled. Check the Content Log for native storage initialization errors; if the private bank is temporarily unavailable, the API refuses to switch inventories instead of replacing it with an empty one. |
 
 Review Minecraft's Content Log for JSON and scripting errors.
 
@@ -495,8 +511,7 @@ Review Minecraft's Content Log for JSON and scripting errors.
 
 - The inventory button uses a temporary armor-drop detection mechanism. Hoppers and hopper minecarts may collect the player's helmet or chestplate before the API recovers them. Avoid using the button close to item collectors.
 - Add-ons editing the same inventory UI or manipulating player equipment may conflict.
-- Specialized item metadata and nested item contents are not guaranteed to survive the current serialization.
-- The accessory grid is fixed at 14 slots. Custom slot registration, extra-slot unlocks and scrolling are not supported in v1.0.0.
+- The accessory grid is fixed at 14 slots. Custom slot registration, extra-slot unlocks and scrolling are not supported in v1.0.1.
 - The public protocol does not equip, remove or modify items, expose arbitrary metadata, or provide direct access to private storage. Avoid relying on private keys, trigger items or UI controls.
 
 See [CHANGELOG](../CHANGELOG.md) for release history.
