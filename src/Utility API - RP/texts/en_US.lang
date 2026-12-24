@@ -1,4 +1,0 @@
-utility_slots.message.incompatible_slot=Incompatible slot
-utility_slots.message.locked_item=Make room for the locked item
-utility_slots.message.return_failed=Could not return the item; remove it manually
-utility_slots.message.inventory_full=Inventory full; excess dropped on the ground
